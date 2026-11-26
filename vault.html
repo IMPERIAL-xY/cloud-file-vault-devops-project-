@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-4">
+
+  <div class="card shadow-sm mb-4"><div class="card-body">
+    <h4>Upload to S3</h4>
+    <form action="/upload" method="post" enctype="multipart/form-data" class="row g-2">
+      <div class="col-md-9"><input type="file" name="file" class="form-control" required></div>
+      <div class="col-md-3 d-grid"><button class="btn btn-primary">Upload</button></div>
+    </form>
+    <small class="text-muted">Maximum {{ max_mb }} MB</small>
+  </div></div>
+
+  <div class="card shadow-sm"><div class="card-body">
+    <h4>My Files ({{ files|length }})</h4>
+    <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Name</th><th>Size</th><th>Uploaded</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for f in files %}
+        <tr>
+          <td>{{ f.name }}</td><td>{{ f.size }}</td><td>{{ f.date }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary" data-name="{{ f.name }}" onclick="openFile(this.dataset.name)">View</button>
+            <button class="btn btn-sm btn-outline-success" data-name="{{ f.name }}" onclick="downloadFile(this.dataset.name)">Download</button>
+            <form action="/delete/{{ f.name }}" method="post" class="d-inline" onsubmit="return confirm('Delete this file?')">
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-4">No files yet. Upload one above.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div></div>
+</div>
+
+<!-- Popup that shows the file INSIDE the website -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title" id="previewTitle"></h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body text-center" id="previewBody"></div>
+  </div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function getUrl(name, mode) {
+  const r = await fetch('/url/' + encodeURIComponent(name) + '?mode=' + mode);
+  return (await r.json()).url;
+}
+async function openFile(name) {
+  const url = await getUrl(name, 'view');
+  const ext = name.split('.').pop().toLowerCase();
+  const body = document.getElementById('previewBody');
+  document.getElementById('previewTitle').textContent = name;
+  body.innerHTML = '';
+  if (['png','jpg','jpeg','gif','webp'].includes(ext)) {
+    const img = document.createElement('img');
+    img.src = url; img.className = 'img-fluid'; body.appendChild(img);
+  } else if (['pdf','txt','csv','json'].includes(ext)) {
+    const fr = document.createElement('iframe');
+    fr.src = url; fr.style.cssText = 'width:100%;height:75vh;border:0';
+    body.appendChild(fr);
+  } else {
+    body.innerHTML = '<p class="text-muted my-5">Preview is not available for this file type. Use Download.</p>';
+  }
+  new bootstrap.Modal(document.getElementById('previewModal')).show();
+}
+async function downloadFile(name) {
+  window.location.href = await getUrl(name, 'download');
+}
+</script>
+{% endblock %}

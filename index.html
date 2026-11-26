@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero text-center py-5">
+  <div class="container">
+    <div class="avatar mb-3">S</div>
+    <h1 class="fw-bold">Sachin</h1>
+    <p class="lead mb-4">Aspiring Backend &amp; Cloud/DevOps Engineer</p>
+    <a href="/vault" class="btn btn-light btn-lg">Open My Vault</a>
+  </div>
+</section>
+
+<div class="container my-5">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <h4>About Me</h4>
+        <p>IT student learning backend development and cloud infrastructure.
+        This website runs on AWS EC2 and stores all files in Amazon S3.</p>
+      </div></div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100"><div class="card-body">
+        <h4>Skills</h4>
+        {% for s in ["Python","Java","Flask","Linux","AWS EC2","AWS S3","IAM","Nginx","Git"] %}
+          <span class="badge bg-primary me-1 mb-1">{{ s }}</span>
+        {% endfor %}
+      </div></div>
+    </div>
+    <div class="col-12">
+      <div class="card shadow-sm"><div class="card-body">
+        <h4>How this project works</h4>
+        <p class="mb-1">Browser → Nginx → Gunicorn → Flask → IAM Role → private S3 bucket</p>
+        <ul class="mb-0">
+          <li>No access keys in the code (IAM Role)</li>
+          <li>Bucket is private; files open through temporary links</li>
+        </ul>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
