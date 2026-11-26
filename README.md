@@ -56,78 +56,7 @@ s3-file-vault/
     └── iam-policy.json    # least-privilege S3 policy
 ```
 
-## Build it yourself (step by step)
 
-### Part 1: AWS Console
-
-**1. Create the S3 bucket**
-1. S3 → **Create bucket**. Pick a globally unique name, for example `yourname-vault-4821`.
-2. Choose a region and **write it down** (for example `ap-southeast-2`). You will need it later.
-3. Keep **Block all public access = ON**.
-4. Create the bucket.
-
-**2. Create the IAM policy**
-1. IAM → **Policies** → **Create policy** → **JSON** tab.
-2. Paste the contents of `deploy/iam-policy.json`.
-3. Replace **both** `YOUR-BUCKET-NAME` values with your real bucket name.
-4. Name it `S3VaultPolicy` and create it.
-
-**3. Create the IAM role for EC2**
-1. IAM → **Roles** → **Create role** → **AWS service** → **EC2**.
-2. Attach `S3VaultPolicy`.
-3. Name it `EC2-S3-Vault-Role`.
-
-**4. Launch the EC2 instance**
-1. EC2 → **Launch instance**: Ubuntu Server 22.04 or 24.04, `t3.micro` or `t2.micro` (free-tier eligible).
-2. Security group rules: **HTTP 80** from Anywhere, **HTTPS 443** from Anywhere, and **SSH 22 from My IP**.
-3. Advanced details → **IAM instance profile** → `EC2-S3-Vault-Role`.
-4. Launch, then wait until the status checks pass.
-
-### Part 2: Server
-
-Connect with **EC2 Instance Connect** (EC2 → select instance → **Connect**), then run:
-
-```bash
-sudo apt update && sudo apt install -y git
-git clone https://github.com/YOUR-USERNAME/s3-file-vault.git ~/vault
-cd ~/vault
-bash deploy/setup.sh
-```
-
-The script asks for your **bucket name** and **bucket region**, then installs everything, creates the `.env`, starts the app as a service and configures Nginx.
-
-Open `http://<EC2-PUBLIC-IP>` in your browser (type `http://`, not `https://`) and check `http://<EC2-PUBLIC-IP>/health`.
-
-### Manual setup (what the script does)
-```bash
-sudo apt update
-sudo apt install -y python3-pip python3-venv nginx
-cd ~/vault
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-cp .env.example .env
-nano .env     # set S3_BUCKET and AWS_REGION (must match the bucket's region)
-
-sudo cp deploy/vault.service /etc/systemd/system/vault.service   # edit User/paths if your folder differs
-sudo systemctl daemon-reload
-sudo systemctl enable --now vault
-
-sudo cp deploy/nginx-vault.conf /etc/nginx/sites-available/vault
-sudo ln -sf /etc/nginx/sites-available/vault /etc/nginx/sites-enabled/vault
-sudo rm -f /etc/nginx/sites-enabled/default
-sudo nginx -t && sudo systemctl restart nginx
-```
-
-## Test checklist
-1. The profile page loads.
-2. Upload an image: "Uploaded ... to S3" appears and the file is listed.
-3. The file exists in the S3 console under the `vault/` folder.
-4. **View** opens the image inside a popup. Try a PDF as well.
-5. **Download** saves the file.
-6. **Delete** removes it from the list and from S3.
-7. `curl http://localhost/health` prints `{"status":"ok",...}`.
 
 ## Troubleshooting (real issues I hit)
 | Problem | Cause and fix |
@@ -172,4 +101,4 @@ MIT. See `LICENSE`.
 
 ## Author
 **Sachin** - Aspiring Backend and Cloud/DevOps Engineer
-GitHub: https://github.com/YOUR-USERNAME
+GitHub: https://github.com/IMPERIAL-xY
